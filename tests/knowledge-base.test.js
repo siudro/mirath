@@ -182,6 +182,19 @@ module.exports = ({ test }) => {
     assert.ok(/38605441/.test(h.source + h.evidence), "تحليل ٢٠٢٤ مفقود");
   });
 
+  test("★ كل أداة في الكتالوج لها اسم إنجليزي", () => {
+    for (const t of TOOL_CATALOG) {
+      assert.ok(t.en && t.en.length > 3, `${t.id}: بلا اسم إنجليزي`);
+      assert.ok(t.en_detail && t.en_detail.length > 10, `${t.id}: بلا شرح إنجليزي`);
+    }
+  });
+
+  test("★ كل نمط خطر له اسم إنجليزي", () => {
+    for (const d of DANGER_PATTERNS) {
+      assert.ok(d.en && d.en.length > 3, `${d.id}: بلا اسم إنجليزي`);
+    }
+  });
+
   test("إصدار القاعدة معلن", () => {
     assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(MIRATH_KB_VERSION), `إصدار غير صالح: ${MIRATH_KB_VERSION}`);
   });

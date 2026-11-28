@@ -80,7 +80,7 @@ function triage(text) {
   for (const d of DANGER_PATTERNS) {
     if (!d.re.test(raw)) continue;
     if (healed && !bleeding && d.id === "deep-wound") continue;
-    hits.push({ id: d.id, ar: d.ar, action: d.action });
+    hits.push({ id: d.id, ar: d.ar, en: d.en, action: d.action });
   }
   return hits;
 }
@@ -437,13 +437,23 @@ app.post("/api/chat", async (req, res) => {
   const host = String(req.headers.host || "localhost");
   const traceId = crypto.randomBytes(6).toString("hex");
 
+  /* ★ لغة لوحة التقدّم تتبع لغة المستخدم.
+     العربية إذا كتب بالعربية (أو الصورة وحدها)، والإنجليزية إذا كتب بالإنجليزية. */
+  const userText = String(text || "");
+  const arabicChars = (userText.match(/[\u0600-\u06FF]/g) || []).length;
+  const latinChars = (userText.match(/[A-Za-z]/g) || []).length;
+  const uiLang = latinChars > arabicChars ? "en" : "ar";
+
   const toolStart = (id) => {
-    const tool = TOOL_CATALOG.find((t) => t.id === id) || { id, ar: id };
-    emit(res, "tool", { phase: "start", id, label: tool.ar, detail: tool.detail || "", traceId });
+    const tool = TOOL_CATALOG.find((t) => t.id === id) || { id, ar: id, en: id };
+    const label = uiLang === "en" ? tool.en || tool.ar : tool.ar;
+    const detail = uiLang === "en" ? tool.en_detail || tool.detail : tool.detail;
+    emit(res, "tool", { phase: "start", id, label, detail: detail || "", traceId });
   };
   const toolDone = (id, note) => {
-    const tool = TOOL_CATALOG.find((t) => t.id === id) || { id, ar: id };
-    emit(res, "tool", { phase: "end", id, label: tool.ar, note: note || "", traceId });
+    const tool = TOOL_CATALOG.find((t) => t.id === id) || { id, ar: id, en: id };
+    const label = uiLang === "en" ? tool.en || tool.ar : tool.ar;
+    emit(res, "tool", { phase: "end", id, label, note: note || "", traceId });
   };
 
   try {
@@ -453,7 +463,9 @@ app.post("/api/chat", async (req, res) => {
     toolStart("triage");
     const danger = triage(String(text || "") + " " + (hasImage ? "[صورة]" : ""));
     await new Promise((r) => setTimeout(r, 120));
-    toolDone("triage", danger.length ? danger.map((d) => d.ar).join("، ") : "لا إشارات خطورة");
+    toolDone("triage", danger.length
+      ? danger.map((d) => (uiLang === "en" ? d.en || d.ar : d.ar)).join(uiLang === "en" ? ", " : "، ")
+      : (uiLang === "en" ? "no danger signs" : "لا إشارات خطورة"));
 
     /* ٢. قراءة الصورة (إعلام فقط — النموذج يرى الصورة ويصفها) */
     if (hasImage) {
@@ -476,14 +488,16 @@ app.post("/api/chat", async (req, res) => {
       return h.appliesTo.includes(injury);
     });
     await new Promise((r) => setTimeout(r, 150));
-    toolDone("lookup", `${kbHerbs.length} مادة مرشحة`);
+    toolDone("lookup", uiLang === "en" ? `${kbHerbs.length} candidate remedies` : `${kbHerbs.length} مادة مرشحة`);
 
     /* ٤. بحث علمي */
     let webResults = { ok: false, results: [] };
     if (hasText && !danger.length) {
       toolStart("websearch");
       webResults = await webLookup(`${text} wound healing evidence`);
-      toolDone("websearch", webResults.ok ? `${webResults.results.length} نتيجة` : "لا نتائج");
+      toolDone("websearch", webResults.ok
+      ? (uiLang === "en" ? `${webResults.results.length} results` : `${webResults.results.length} نتيجة`)
+      : (uiLang === "en" ? "no results" : "لا نتائج"));
     }
 
     /* ٥. مسودة الكاتب */
@@ -498,7 +512,7 @@ app.post("/api/chat", async (req, res) => {
       webResults,
     });
     const draft = await pipelineDraft({ messages, danger });
-    toolDone("compose", `${draft.length} حرفًا`);
+    toolDone("compose", uiLang === "en" ? `${draft.length} characters` : `${draft.length} حرفًا`);
 
     /* ٦. تدقيق مستقل */
     toolStart("verify");
@@ -511,8 +525,10 @@ app.post("/api/chat", async (req, res) => {
     toolDone(
       "verify",
       verdict.agrees === false
-        ? `اعتراض: ${(verdict.issues || []).join(" · ").slice(0, 90)}`
-        : "موافق"
+        ? (uiLang === "en"
+            ? `objection: ${(verdict.issues || []).join(" · ").slice(0, 90)}`
+            : `اعتراض: ${(verdict.issues || []).join(" · ").slice(0, 90)}`)
+        : (uiLang === "en" ? "agreed" : "موافق")
     );
 
     /* ٧. بوابة checklist — حاجز تنفيذي */
@@ -585,7 +601,9 @@ app.post("/api/chat", async (req, res) => {
         phase: "end",
         id: "verify",
         label: "تدقيق مستقل",
-        note: "فشل الأمان — استُبدل الرد بردّ إسعافي آمن",
+        note: uiLang === "en"
+          ? "safety check failed — replaced with a safe first-aid reply"
+          : "فشل الأمان — استُبدل الرد بردّ إسعافي آمن",
         traceId,
       });
     }
@@ -596,7 +614,9 @@ app.post("/api/chat", async (req, res) => {
       toolStart("herb-image");
       const forImage = pickHerbsForImage(finalText, kbHerbs.length ? kbHerbs : HERBS);
       images = await findHerbImage(forImage);
-      toolDone("herb-image", images.filter((i) => i.images.length).length + " صورة");
+      toolDone("herb-image", uiLang === "en"
+      ? images.filter((i) => i.images.length).length + " images"
+      : images.filter((i) => i.images.length).length + " صورة");
     }
 
     /* ٩. الرد */
