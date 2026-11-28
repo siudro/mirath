@@ -21,7 +21,9 @@ const DANGER_HERB_BLACKLIST = [
 ];
 
 const HERB_VERDICT_MARKERS = ["مثبتة", "غير مثبتة", "غير موصى بها", "✅", "⚠️", "❌",
-  "verified", "unverified", "not recommended"];
+  "verified", "unverified", "not recommended",
+  /* marks used by the English reply structure */
+  "✔", "✘", "supported", "promising", "not advised"];
 
 /* أسماء بديلة: القاعدة تسمّي بعض المواد باسم وصفي («العسل الطبي»)،
    لكن المستخدم والنموذج يكتبان الجذر («العسل»). بدون هذه القائمة تمرّ
