@@ -435,20 +435,39 @@ body {
    لوحة الأثر — ما يفعله الوكيل
    ══════════════════════════════════════════ */
 
+/* Centred overlay. The panel used to pin to one edge, which left the
+   layout unbalanced on wide screens and made it easy to miss. */
 .trace {
   position: absolute;
-  inset-inline-start: 0;          /* RTL: اليمين */
-  top: 0;
-  bottom: 0;
-  width: min(320px, 34vw);
-  padding: 20px 16px;
-  background: linear-gradient(180deg, rgba(10, 22, 17, 0.96), rgba(9, 18, 14, 0.90));
-  border-inline-end: 1px solid var(--line);
-  backdrop-filter: blur(14px);
+  inset: 0;
+  margin: auto;
+  width: min(430px, calc(100% - 32px));
+  max-height: min(80%, 580px);
+  padding: 28px 26px 22px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(12, 26, 19, 0.975), rgba(9, 18, 14, 0.96));
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.66), 0 0 0 1px rgba(116, 198, 157, 0.07);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   overflow-y: auto;
-  animation: trace-in 0.5s var(--ease) both;
-  z-index: 5;
+  animation: trace-pop 0.45s var(--ease) both;
+  z-index: 30;
 }
+
+@keyframes trace-pop {
+  from { opacity: 0; transform: scale(0.94) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* centre the header inside the panel */
+.trace-head {
+  justify-content: center;
+  gap: 10px;
+}
+.trace-list { padding-inline: 4px; gap: 6px; }
+.trace-item { padding: 12px 6px; }
+.trace-foot { text-align: center; }
 @keyframes trace-in {
   from { opacity: 0; transform: translateX(28px); }
   to   { opacity: 1; transform: translateX(0); }
@@ -602,7 +621,7 @@ body {
 
 .theme-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
   margin-bottom: 6px;
 }
@@ -681,6 +700,60 @@ body[data-theme="plum"] .forest-bg {
     radial-gradient(ellipse 100% 70% at 80% 100%, #50182c18 0%, transparent 65%),
     linear-gradient(168deg, #24101a 0%, #2d1420 50%, #1d0c14 100%);
 }
+
+
+/* ── Language selector ── */
+.lang-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.lang-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all 0.22s var(--ease);
+}
+.lang-btn:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+.lang-btn[aria-checked="true"] {
+  border-color: var(--herb);
+  background: rgba(116, 198, 157, 0.10);
+  box-shadow: 0 0 0 2px rgba(116, 198, 157, 0.18);
+}
+.lang-code {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(116, 198, 157, 0.14);
+  color: var(--herb-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.lang-name { font-size: 0.84rem; }
+.lang-btn[aria-checked="true"] .lang-name { color: var(--herb-soft); }
+
+/* English mode: force LTR text flow inside an RTL document */
+body[data-lang="en"] { direction: ltr; }
+body[data-lang="en"] .chat,
+body[data-lang="en"] .composer,
+body[data-lang="en"] .app-header,
+body[data-lang="en"] .modal-card,
+body[data-lang="en"] .trace { direction: ltr; }
+body[data-lang="en"] .msg.user { margin-left: auto; margin-right: 0; }
+body[data-lang="en"] .msg.bot { margin-right: auto; margin-left: 0; }
+body[data-lang="en"] .checklist-list li { padding-inline: 14px 46px; }
+body[data-lang="en"] .checklist-list li::before { inset-inline-start: auto; inset-inline-end: 14px; }
 
 /* ══════════════════════════════════════════
    الشريط السفلي
@@ -1190,21 +1263,13 @@ textarea#input::placeholder { color: var(--text-3); }
 
 @media (max-width: 760px) {
   .trace {
-    position: fixed;
-    inset-inline: 0;
-    bottom: 0;
-    top: auto;
-    width: 100%;
-    max-height: 46dvh;
-    border-inline-end: none;
-    border-top: 1px solid var(--line);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    animation: trace-up 0.42s var(--ease) both;
-    z-index: 20;
-  }
-  @keyframes trace-up {
-    from { opacity: 0; transform: translateY(100%); }
-    to   { opacity: 1; transform: translateY(0); }
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: calc(100% - 28px);
+    max-height: 76%;
+    border-radius: var(--radius-lg);
+    animation: trace-pop 0.4s var(--ease) both;
   }
   .msg { max-width: 94%; }
   .app-header { padding: 11px 14px; }

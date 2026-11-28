@@ -83,7 +83,9 @@ module.exports = ({ test }) => {
   test("الحذف يتطلب تأكيدًا صريحًا", () => {
     const ui = read("public/ui.js");
     assert.ok(ui.includes("confirmDelete"), "لا يوجد تأكيد حذف");
-    assert.ok(ui.includes("حذف نهائي"));
+    assert.ok(ui.includes('t("history.confirm")'), "زر التأكيد لا يستخدم مفاتيح الترجمة");
+    const i18n = read("public/i18n.js");
+    assert.ok(/history\.confirm/.test(i18n), "مفتاح التأكيد مفقود من الترجمة");
   });
 
   test("السجل يُخزّن في localStorage بمفتاح مُصدّر", () => {
@@ -215,9 +217,14 @@ module.exports = ({ test }) => {
     assert.ok(css.includes("@keyframes drift-"));
   });
 
-  test("CSS يدعم RTL", () => {
+  test("CSS يدعم RTL عبر تبديل اللغة", () => {
     const html = read("public/index.html");
-    assert.ok(html.includes('dir="rtl"'));
+    const css = read("public/style.css");
+    const ui = read("public/ui.js");
+    assert.ok(html.includes('dir="ltr"'), "الافتراضي يجب أن يكون LTR");
+    assert.ok(ui.includes('setAttribute("dir"'), "لا يوجد تبديل للاتجاه");
+    assert.ok(ui.includes('=== "ar" ? "rtl" : "ltr"'), "منطق RTL مفقود");
+    assert.ok(css.includes('[data-lang="en"]'), "قواعد الإنجليزية مفقودة");
   });
 
   /* ───── مخطط سير العمل ───── */
@@ -235,8 +242,12 @@ module.exports = ({ test }) => {
 
   test("سير العمل يعرض كل العقد الأساسية", () => {
     const ui = read("public/ui.js");
-    for (const label of ["فرز الخطورة", "قاعدة الأدلة", "بحث علمي", "كاتب", "مدقق", "قائمة التحقق"]) {
-      assert.ok(ui.includes(label), `عقدة ${label} مفقودة`);
+    const i18n = read("public/i18n.js");
+    for (const key of ["workflow.triage", "workflow.kb", "workflow.web",
+                       "workflow.writer", "workflow.verifier", "workflow.gates"]) {
+      assert.ok(ui.includes(key), `العقدة ${key} غير مستخدمة`);
+      const hits = (i18n.match(new RegExp(key.replace(".", "\\."), "g")) || []).length;
+      assert.ok(hits >= 2, `${key} يجب أن يكون في اللغتين`);
     }
   });
 
@@ -278,7 +289,8 @@ module.exports = ({ test }) => {
         createDocumentFragment: () => ({
           appendChild() {}, childNodes: [],
         }),
-        body: { appendChild() {} },
+        body: { appendChild() {}, setAttribute() {} },
+        documentElement: { setAttribute() {}, getAttribute() { return null; } },
       },
       window: { innerWidth: 1200, addEventListener: () => {} },
       fetch: async () => ({ ok: false, json: async () => ({}) }),
@@ -289,6 +301,9 @@ module.exports = ({ test }) => {
       clearInterval: () => {},
       TextDecoder: global.TextDecoder,
       GATES: [],
+      I18N: { en: {}, ar: {} },
+      I18N_LANGS: ["en", "ar"],
+      I18N_DEFAULT: "en",
     };
     ctx.window = ctx;
     const sandbox = vm.createContext(ctx);

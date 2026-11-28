@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>مِيراث — مساعد العناية الآمنة بالجروح</title>
-<meta name="description" content="مساعد ذكي للإسعاف الأولي للجروح، للناس الذين لا يصلون بسرعة إلى رعاية صحية. يفرز بين الممارسة المثبتة وغير المثبتة، ويلجأ للطب القديم كسياق لا كقرار." />
+<title data-i18n="app.title">Mirath — Safe Wound Care</title>
+<meta name="description" content="A safe wound-care advisor for people who cannot reach medical care quickly. It separates evidenced practice from unsupported practice, and treats traditional medicine as context, not as a decision." />
 <meta name="theme-color" content="#0e1f16" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="/style.css" />
 </head>
-<body>
+<body data-lang="en">
 
-<!-- ═══════════ خلفية نباتية متحركة ═══════════ -->
+<!-- ═══════════ animated botanical background ═══════════ -->
 <div class="forest-bg" aria-hidden="true">
   <div class="glow glow-1"></div>
   <div class="glow glow-2"></div>
@@ -37,35 +37,35 @@
       </svg>
     </span>
     <div class="brand-text">
-      <h1>مِيراث</h1>
-      <p class="tagline">مساعد العناية الآمنة بالجروح</p>
+      <h1 data-i18n="brand.name">Mirath</h1>
+      <p class="tagline" data-i18n="brand.tagline">Safe wound-care advisor</p>
     </div>
   </div>
-  <nav class="header-actions" aria-label="أدوات التطبيق">
-    <button id="historyBtn" class="icon-btn" title="سجل المحادثات" aria-label="سجل المحادثات">
+  <nav class="header-actions" aria-label="App tools">
+    <button id="historyBtn" class="icon-btn" title="Chat history" aria-label="Chat history" data-i18n-aria="history.title">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>
       </svg>
     </button>
-    <button id="workflowBtn" class="icon-btn" title="كيف يعمل ميراث" aria-label="كيف يعمل ميراث">
+    <button id="workflowBtn" class="icon-btn" title="How Mirath works" aria-label="How Mirath works" data-i18n-aria="workflow.title">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/>
         <circle cx="12" cy="18" r="2.2"/>
         <path d="M8.2 6h7.6M7 8.1l4 7.7M17 8.1l-4 7.7"/>
       </svg>
     </button>
-    <button id="checklistBtn" class="icon-btn" title="قائمة التحقق" aria-label="قائمة التحقق">
+    <button id="checklistBtn" class="icon-btn" title="Checklist" aria-label="Checklist" data-i18n-aria="checklist.title">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 5h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7"/><path d="m3 12 2.5 2.5L10 10"/>
       </svg>
     </button>
-    <button id="saveChatBtn" class="icon-btn" title="حفظ المحادثة في السجل" aria-label="حفظ المحادثة">
+    <button id="saveChatBtn" class="icon-btn" title="Save to history" aria-label="Save conversation">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
         <path d="M17 21v-8H7v8M7 3v5h8"/>
       </svg>
     </button>
-    <button id="settingsBtn" class="icon-btn" title="الإعدادات" aria-label="الإعدادات">
+    <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings" data-i18n-aria="settings.title">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"/>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -76,9 +76,9 @@
 
 <div id="notice" class="notice" role="status" hidden></div>
 
-<!-- ═══════════ ساحة المحادثة ═══════════ -->
+<!-- ═══════════ conversation ═══════════ -->
 <main class="stage">
-  <section id="chat" class="chat" aria-live="polite" aria-label="ساحة المحادثة">
+  <section id="chat" class="chat" aria-live="polite" aria-label="Conversation">
     <div class="msg bot">
       <div class="avatar" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -86,28 +86,28 @@
         </svg>
       </div>
       <div class="bubble">
-        <p>سلامتك. أنا مِيراث — أساعدك في العناية بالجرح خطوة بخطوة.</p>
-        <p class="muted">اكتب لي ما حدث، أو ارفع صورة للجرح.</p>
+        <p data-i18n="greet.1">Hello. I am Mirath — I help you care for a wound, step by step.</p>
+        <p class="muted" data-i18n="greet.2">Tell me what happened, or upload a photo of the wound.</p>
       </div>
     </div>
   </section>
 
-  <!-- سجل ما يفعله الوكيل — يظهر على اليمين (RTL: يسار) -->
-  <aside id="trace" class="trace" aria-label="ما يفعله مِيراث الآن" hidden>
+  <!-- centred live activity panel -->
+  <aside id="trace" class="trace" aria-label="What Mirath is doing" data-i18n-aria="trace.title" hidden>
     <div class="trace-head">
-      <span class="trace-title">مِيراث يعمل الآن</span>
+      <span class="trace-title" data-i18n="trace.title">Mirath is working</span>
       <span class="trace-pulse" aria-hidden="true"></span>
     </div>
     <ul id="traceList" class="trace-list"></ul>
-    <p class="trace-foot">كل خطوة مفحوصة قبل أن تصل إليك.</p>
+    <p class="trace-foot" data-i18n="trace.foot">Every step is checked before it reaches you.</p>
   </aside>
 </main>
 
-<!-- ═══════════ الشريط السفلي ═══════════ -->
+<!-- ═══════════ composer ═══════════ -->
 <footer class="composer">
   <div id="preview" class="preview" hidden>
-    <img id="previewImg" alt="معاينة الصورة" />
-    <button id="removeImg" class="remove-img" aria-label="إزالة الصورة">
+    <img id="previewImg" alt="Photo preview" />
+    <button id="removeImg" class="remove-img" aria-label="Remove image">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
       </svg>
@@ -115,13 +115,13 @@
   </div>
 
   <form id="form" class="input-row">
-    <label class="file-btn" title="إرفاق صورة">
+    <label class="file-btn" title="Attach a photo" data-i18n-title="composer.photo">
       <input type="file" id="fileInput" accept="image/*" hidden />
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M14.5 6.5 8 13a4 4 0 0 0 5.7 5.6l7-7a6 6 0 0 0-8.5-8.5l-7 7a8 8 0 0 0 11.3 11.3l2.2-2.2"/>
       </svg>
     </label>
-    <label class="file-btn" title="التقاط صورة بالكاميرا">
+    <label class="file-btn" title="Take a photo" data-i18n-title="composer.camera">
       <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
@@ -129,38 +129,38 @@
       </svg>
     </label>
 
-    <textarea id="input" rows="1" placeholder="اكتب ما حدث…" autocomplete="off"></textarea>
-    <button type="submit" id="sendBtn" class="send-btn" aria-label="إرسال">
+    <textarea id="input" rows="1" data-i18n-ph="composer.placeholder" placeholder="Describe what happened…" autocomplete="off"></textarea>
+    <button type="submit" id="sendBtn" class="send-btn" aria-label="Send" data-i18n-aria="composer.send">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>
       </svg>
     </button>
   </form>
-  <p class="footnote">
-    مِيراث مساعد أولي، وليس طبيبًا. لا يشخّص ولا يصف دواءً.
+  <p class="footnote" data-i18n="composer.foot">
+    Mirath is a first-aid helper, not a doctor. It does not diagnose or prescribe.
   </p>
 </footer>
 
-<!-- ═══════════ نافذة سجل المحادثات ═══════════ -->
+<!-- ═══════════ history ═══════════ -->
 <div id="historyModal" class="modal" hidden>
   <div class="modal-card wide">
     <div class="modal-head">
-      <h2>سجل المحادثات</h2>
-      <button class="modal-close" data-close="historyModal" aria-label="إغلاق">
+      <h2 data-i18n="history.title">Chat history</h2>
+      <button class="modal-close" data-close="historyModal" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <div id="historyEmpty" class="empty-state" hidden>لا محادثات محفوظة بعد. ابدأ محادثة، ثم اضغط زر الحفظ.</div>
+    <div id="historyEmpty" class="empty-state" data-i18n="history.empty" hidden>No saved conversations yet. Start a chat, then press the save button.</div>
     <ul id="historyList" class="history-list"></ul>
   </div>
 </div>
 
-<!-- ═══════════ نافذة العرض التوضيحي للعمل ═══════════ -->
+<!-- ═══════════ workflow ═══════════ -->
 <div id="workflowModal" class="modal" hidden>
   <div class="modal-card wide">
     <div class="modal-head">
-      <h2>كيف يعمل مِيراث</h2>
-      <button class="modal-close" data-close="workflowModal" aria-label="إغلاق">
+      <h2 data-i18n="workflow.title">How Mirath works</h2>
+      <button class="modal-close" data-close="workflowModal" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
@@ -168,65 +168,77 @@
   </div>
 </div>
 
-<!-- ═══════════ نافذة قائمة التحقق ═══════════ -->
+<!-- ═══════════ checklist ═══════════ -->
 <div id="checklistModal" class="modal" hidden>
   <div class="modal-card wide">
     <div class="modal-head">
-      <h2>قائمة التحقق في مِيراث</h2>
-      <button class="modal-close" data-close="checklistModal" aria-label="إغلاق">
+      <h2 data-i18n="checklist.title">Mirath's checklist</h2>
+      <button class="modal-close" data-close="checklistModal" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <p class="muted">هذه ليست قواعد نصائح بل حاجز آلي. كل رد يمرّ من هنا قبل وصوله إليك.</p>
+    <p class="muted" data-i18n="checklist.note">These are not advice rules but an automated barrier. Every reply passes through here before it reaches you.</p>
     <ol id="checklistList" class="checklist-list"></ol>
   </div>
 </div>
 
-<!-- ═══════════ نافذة الإعدادات ═══════════ -->
+<!-- ═══════════ settings ═══════════ -->
 <div id="settings" class="modal" hidden>
   <div class="modal-card">
     <div class="modal-head">
-      <h2>الإعدادات</h2>
-      <button class="modal-close" data-close="settings" aria-label="إغلاق">
+      <h2 data-i18n="settings.title">Settings</h2>
+      <button class="modal-close" data-close="settings" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
 
-    <p class="step-label">١ — موديل الوكيل</p>
+    <p class="step-label" data-i18n="settings.model">1 — Agent model</p>
     <select id="modelSel">
-      <option value="gpt-6-luna">gpt-6-luna (OpenAI · يدعم الصور)</option>
+      <option value="gpt-6-luna">gpt-6-luna (OpenAI · vision)</option>
     </select>
-    <p class="hint">المفتاح يُضبط على الخادم عبر متغير البيئة <code>OPENAI_API_KEY</code>. لا يُخزَّن في المتصفح ولا في الكود.</p>
+    <p class="hint" data-i18n="settings.model.note">The key is set on the server via the <code>OPENAI_API_KEY</code> environment variable.</p>
 
-    <p class="step-label">٢ — المظهر</p>
-    <div class="theme-grid" id="themeGrid" role="radiogroup" aria-label="لون الخلفية">
-      <button type="button" class="theme-swatch" data-theme="forest" aria-label="أخضر ليلي">
-        <span class="sw sw-forest"></span><span class="sw-name">أخضر ليلي</span>
+    <p class="step-label" data-i18n="settings.appearance">2 — Appearance</p>
+    <div class="theme-grid" id="themeGrid" role="radiogroup" aria-label="Background colour">
+      <button type="button" class="theme-swatch" data-theme="forest" aria-checked="true">
+        <span class="sw sw-forest"></span><span class="sw-name" data-i18n="theme.forest">Night green</span>
       </button>
-      <button type="button" class="theme-swatch" data-theme="dusk" aria-label="بنفسجي هادئ">
-        <span class="sw sw-dusk"></span><span class="sw-name">بنفسجي هادئ</span>
+      <button type="button" class="theme-swatch" data-theme="dusk" aria-checked="false">
+        <span class="sw sw-dusk"></span><span class="sw-name" data-i18n="theme.dusk">Soft violet</span>
       </button>
-      <button type="button" class="theme-swatch" data-theme="ocean" aria-label="أزرق بحري">
-        <span class="sw sw-ocean"></span><span class="sw-name">أزرق بحري</span>
+      <button type="button" class="theme-swatch" data-theme="ocean" aria-checked="false">
+        <span class="sw sw-ocean"></span><span class="sw-name" data-i18n="theme.ocean">Deep ocean</span>
       </button>
-      <button type="button" class="theme-swatch" data-theme="sand" aria-label="رملي فاتح">
-        <span class="sw sw-sand"></span><span class="sw-name">رملي فاتح</span>
+      <button type="button" class="theme-swatch" data-theme="sand" aria-checked="false">
+        <span class="sw sw-sand"></span><span class="sw-name" data-i18n="theme.sand">Warm sand</span>
       </button>
-      <button type="button" class="theme-swatch" data-theme="plum" aria-label="عنابي">
-        <span class="sw sw-plum"></span><span class="sw-name">عنابي</span>
+      <button type="button" class="theme-swatch" data-theme="plum" aria-checked="false">
+        <span class="sw sw-plum"></span><span class="sw-name" data-i18n="theme.plum">Plum</span>
       </button>
     </div>
-    <p class="hint">يُحفظ في متصفحك فقط. لا يغيّر أي شيء في المحادثة أو البيانات.</p>
+    <p class="hint" data-i18n="settings.appearance.note">Saved in this browser only. It does not change anything in the conversation.</p>
 
-    <p class="step-label">٣ — حالة الاتصال</p>
+    <p class="step-label" data-i18n="settings.language">3 — Language</p>
+    <div class="lang-grid" id="langGrid" role="radiogroup" aria-label="Language">
+      <button type="button" class="lang-btn" data-lang="en" aria-checked="true">
+        <span class="lang-code">EN</span><span class="lang-name">English</span>
+      </button>
+      <button type="button" class="lang-btn" data-lang="ar" aria-checked="false">
+        <span class="lang-code">ع</span><span class="lang-name">العربية</span>
+      </button>
+    </div>
+    <p class="hint" data-i18n="settings.language.note">Applies to the whole interface, including the live progress panel.</p>
+
+    <p class="step-label" data-i18n="settings.connection">4 — Connection</p>
     <p id="keyStatus" class="key-status" hidden></p>
     <div class="diag-row">
-      <button id="diagBtn" class="diag-btn" type="button">اختبار الاتصال</button>
+      <button id="diagBtn" class="diag-btn" type="button" data-i18n="settings.test">Test connection</button>
       <pre id="diagOut" class="diag-out" hidden></pre>
     </div>
   </div>
 </div>
 
+<script src="/i18n.js"></script>
 <script src="/data/knowledge-base.js"></script>
 <script src="/config/checklist.js"></script>
 <script src="/ui.js"></script>

@@ -39,6 +39,7 @@
     checklistModal: $("checklistModal"),
     checklistList: $("checklistList"),
     themeGrid: $("themeGrid"),
+    langGrid: $("langGrid"),
   };
 
   /* ───────── حالة ───────── */
@@ -52,6 +53,7 @@
     session: "mirath.session.v2",
     model: "mirath.model",
     theme: "mirath.theme",
+    lang: "mirath.lang",
   };
 
   const MAX_TURNS_FOR_API = 8;
@@ -92,7 +94,7 @@
   function seedGreeting() {
     // الرسالة الأولى موجودة في HTML — لا نكررها.
     if (el.chat.querySelector(".msg")) return;
-    addMessage("bot", "سلامتك. أنا مِيراث — أساعدك في العناية بالجرح خطوة بخطوة.\nاكتب لي ما حدث، أو ارفع صورة للجرح.");
+    addMessage("bot", t("greet.1") + "\n" + t("greet.2"));
   }
 
   async function checkHealth() {
@@ -102,13 +104,11 @@
       const j = await r.json();
       if (!j.keyConfigured) {
         el.notice.hidden = false;
-        el.notice.innerHTML =
-          "<strong>الخادم بلا مفتاح.</strong> ضع <code>OPENAI_API_KEY</code> في بيئة الخادم ثم أعد التشغيل.";
+        el.notice.innerHTML = t("notice.noKey");
       }
     } catch (e) {
       el.notice.hidden = false;
-      el.notice.innerHTML =
-        "<strong>لا أستطيع الوصول للخادم.</strong> تأكد أن الخادم يعمل ثم أعد تحميل الصفحة.";
+      el.notice.innerHTML = t("error.server");
     }
   }
 
@@ -368,11 +368,11 @@
   function handleImageFile(file) {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      toast("أرفق صورة فقط.");
+      toast(t("image.only"));
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      toast("حجم الصورة كبير. الحد ٨ ميغابايت.");
+      toast(t("image.tooLarge"));
       return;
     }
     const reader = new FileReader();
@@ -447,7 +447,7 @@
       await streamChat(text, snapshot);
     } catch (err) {
       removeTyping(typing);
-      addMessage("error", err.message || "تعذر إكمال الرد.");
+      addMessage("error", err.message || t("error.retry"));
     } finally {
       removeTyping(typing);
       setBusy(false);
@@ -564,7 +564,7 @@
       removeTyping();
     }
 
-    if (!final || !final.text) throw new Error("لم يصل رد. أعد المحاولة.");
+    if (!final || !final.text) throw new Error(t("error.retry"));
 
     const { wrap, bubble } = addMessage("bot", final.text);
 
@@ -631,7 +631,7 @@
 
   el.diagBtn.addEventListener("click", async () => {
     el.diagOut.hidden = false;
-    el.diagOut.textContent = "جارٍ الفحص…";
+    el.diagOut.textContent = t("settings.testing");
     try {
       const r = await fetch("/api/health");
       const j = await r.json();
@@ -645,9 +645,7 @@
       ].join("\n");
       el.keyStatus.hidden = false;
       el.keyStatus.className = "key-status " + (j.keyConfigured ? "good" : "bad");
-      el.keyStatus.textContent = j.keyConfigured
-        ? "المفتاح مضبوط على الخادم."
-        : "لا يوجد مفتاح على الخادم — اضبط OPENAI_API_KEY.";
+      el.keyStatus.textContent = j.keyConfigured ? t("settings.key.ok") : t("settings.key.missing");
     } catch (e) {
       el.diagOut.textContent = "فشل: " + e.message;
     }
@@ -668,7 +666,7 @@
 
   function saveCurrentChat() {
     const turns = transcript.filter((t) => t.role === "user" || t.role === "bot");
-    if (!turns.length) { toast("لا يوجد شيء لتحفظه بعد."); return; }
+    if (!turns.length) { toast(t("history.nothing")); return; }
 
     const firstUser = turns.find((t) => t.role === "user");
     const title = (firstUser && firstUser.text ? firstUser.text : "محادثة بلا نص")
@@ -685,7 +683,7 @@
     });
     writeHistory(list);
     renderHistory();
-    toast("تم الحفظ في السجل.");
+    toast(t("history.saved"));
   }
 
   function renderHistory() {
@@ -711,7 +709,7 @@
       const del = document.createElement("button");
       del.className = "history-del";
       del.type = "button";
-      del.setAttribute("aria-label", "حذف المحادثة");
+      del.setAttribute("aria-label", t("history.delete"));
       del.innerHTML =
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
       del.addEventListener("click", () => confirmDelete(item, li));
@@ -730,17 +728,17 @@
     const yes = document.createElement("button");
     yes.className = "confirm-btn danger";
     yes.type = "button";
-    yes.textContent = "حذف نهائي";
+    yes.textContent = t("history.confirm");
     const no = document.createElement("button");
     no.className = "confirm-btn";
     no.type = "button";
-    no.textContent = "إلغاء";
+    no.textContent = t("history.cancel");
 
     yes.addEventListener("click", () => {
       const list = readHistory().filter((x) => x.id !== item.id);
       writeHistory(list);
       renderHistory();
-      toast("حُذفت المحادثة.");
+      toast(t("history.deleted"));
     });
     no.addEventListener("click", () => row.remove());
 
@@ -758,7 +756,7 @@
     }
     saveSession();
     closeModal("historyModal");
-    toast("فُتحت المحادثة.");
+    toast(t("history.opened"));
   }
 
   el.historyBtn.addEventListener("click", () => { renderHistory(); openModal("historyModal"); });
@@ -771,7 +769,7 @@
     el.checklistList.innerHTML = "";
     if (!list.length) {
       el.checklistList.innerHTML =
-        "<li><strong>لم تُحمّل القائمة</strong><span>اتصل بصاحب المشروع — ملف التحقق مفقود.</span></li>";
+        ("<li><strong>" + t("checklist.unavailable") + "</strong><span>" + t("checklist.unavailableNote") + "</span></li>");
       return;
     }
     for (const g of list) {
@@ -791,16 +789,16 @@
        بحيث يقرأ العربي السهم كما يقرأ النص. الصف الثاني يعود من اليسار لليمين
        ليكمل الحلقة، كما في مخططات الدورات. */
     const nodes = [
-      { id: "in",   label: "المستخدم",   x: 780, y: 52 },
-      { id: "img",  label: "صورة + نص",  x: 640, y: 52 },
-      { id: "tri",  label: "فرز الخطورة", x: 500, y: 52 },
-      { id: "kb",   label: "قاعدة الأدلة", x: 360, y: 52 },
-      { id: "web",  label: "بحث علمي",   x: 220, y: 52 },
-      { id: "w",    label: "كاتب",        x: 80,  y: 52 },
-      { id: "v",    label: "مدقق",        x: 80,  y: 178 },
-      { id: "ck",   label: "قائمة التحقق", x: 220, y: 178 },
-      { id: "himg", label: "صورة المادة", x: 360, y: 178 },
-      { id: "out",  label: "الرد",        x: 500, y: 178 },
+      { id: "in",   label: t("workflow.you"),      x: 780, y: 52 },
+      { id: "img",  label: t("workflow.input"),    x: 640, y: 52 },
+      { id: "tri",  label: t("workflow.triage"),   x: 500, y: 52 },
+      { id: "kb",   label: t("workflow.kb"),       x: 360, y: 52 },
+      { id: "web",  label: t("workflow.web"),      x: 220, y: 52 },
+      { id: "w",    label: t("workflow.writer"),   x: 80,  y: 52 },
+      { id: "v",    label: t("workflow.verifier"), x: 80,  y: 178 },
+      { id: "ck",   label: t("workflow.gates"),    x: 220, y: 178 },
+      { id: "himg", label: t("workflow.image"),    x: 360, y: 178 },
+      { id: "out",  label: t("workflow.reply"),    x: 500, y: 178 },
     ];
 
     const links = [
@@ -847,9 +845,9 @@
 
     const legend = `
       <div class="workflow-legend">
-        <span><i class="legend-dot"></i> مسار الوكيل</span>
-        <span>المدقق يستطيع اعتراض الكاتب</span>
-        <span>الخطورة تُفرز قبل أي شيء</span>
+        <span><i class="legend-dot"></i> ${t("workflow.legend1")}</span>
+        <span>${t("workflow.legend2")}</span>
+        <span>${t("workflow.legend3")}</span>
       </div>`;
 
     el.workflowCanvas.innerHTML = svg + legend;
@@ -876,6 +874,77 @@
     renderWorkflow();
     openModal("workflowModal");
   });
+
+  /* ───────── Language ───────── */
+
+  function currentLang() {
+    let saved = null;
+    try { saved = localStorage.getItem(STORE.lang); } catch (_) {}
+    return I18N_LANGS.includes(saved) ? saved : I18N_DEFAULT;
+  }
+
+  function t(key) {
+    const dict = (typeof I18N !== "undefined" && I18N[currentLang()]) || {};
+    return dict[key] || key;
+  }
+
+  function applyLang(lang) {
+    const use = I18N_LANGS.includes(lang) ? lang : I18N_DEFAULT;
+    try { localStorage.setItem(STORE.lang, use); } catch (_) {}
+
+    const root = document.documentElement;
+    if (root.setAttribute) {
+      root.setAttribute("lang", use);
+      root.setAttribute("dir", use === "ar" ? "rtl" : "ltr");
+    }
+    if (document.body && document.body.setAttribute) {
+      document.body.setAttribute("data-lang", use);
+    }
+
+    const doc = document;
+    if (doc.querySelectorAll) {
+      doc.querySelectorAll("[data-i18n]").forEach((n) => {
+        const k = n.getAttribute("data-i18n");
+        const v = t(k);
+        if (!v || v === k) return;
+        if (/<[a-z]/i.test(v)) n.innerHTML = v;
+        else n.textContent = v;
+      });
+      doc.querySelectorAll("[data-i18n-ph]").forEach((n) => {
+        const v = t(n.getAttribute("data-i18n-ph"));
+        if (v) n.setAttribute("placeholder", v);
+      });
+      doc.querySelectorAll("[data-i18n-aria]").forEach((n) => {
+        const v = t(n.getAttribute("data-i18n-aria"));
+        if (v) n.setAttribute("aria-label", v);
+      });
+      doc.querySelectorAll("[data-i18n-title]").forEach((n) => {
+        const v = t(n.getAttribute("data-i18n-title"));
+        if (v) n.setAttribute("title", v);
+      });
+    }
+
+    if (el.langGrid && el.langGrid.querySelectorAll) {
+      el.langGrid.querySelectorAll(".lang-btn").forEach((b) => {
+        b.setAttribute("aria-checked", String(b.dataset.lang === use));
+      });
+    }
+    if (typeof renderChecklistModal === "function") renderChecklistModal();
+  }
+
+  function initLang() {
+    applyLang(currentLang());
+    if (el.langGrid && el.langGrid.addEventListener) {
+      el.langGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest(".lang-btn");
+        if (!btn) return;
+        applyLang(btn.dataset.lang);
+        toast(t("lang.changed"));
+      });
+    }
+  }
+
+  initLang();
 
   /* ───────── المظهر (الخلفية) ───────── */
 
@@ -909,7 +978,7 @@
         const t = btn.dataset.theme;
         applyTheme(t);
         try { localStorage.setItem(STORE.theme, t); } catch (_) {}
-        toast("غُيّر المظهر: " + (btn.querySelector(".sw-name")?.textContent || t));
+        toast(t("theme.changed") + (btn.querySelector(".sw-name")?.textContent || t));
       });
     }
   }
