@@ -388,12 +388,21 @@ async function findHerbImage(herbs) {
 
 /* ★ Build identifier — makes it obvious which code is actually running.
    Railway can be forced to rebuild by resetting this value. */
-const BUILD_ID = process.env.BUILD_ID || "2026-11-28T18-55";
+const BUILD_ID = process.env.BUILD_ID || "2026-11-29T00-30";
 
 app.get("/api/health", (_req, res) => {
+  /* ★ Diagnostics: which environment variables actually reached this process.
+     Names only — never values. This turns "the key is missing" into a fact
+     that can be checked in one request instead of guessed at. */
+  const envSeen = Object.keys(process.env).filter((k) =>
+    /^OPENAI|^MIRATH|^PORT$|^RAILWAY/.test(k)
+  );
+
   res.json({
     ok: true,
     build: BUILD_ID,
+    envSeen,
+    keyLength: OPENAI_API_KEY ? OPENAI_API_KEY.length : 0,
     keyConfigured: Boolean(OPENAI_API_KEY),
     writerModel: MODEL_WRITER,
     verifierModel: MODEL_VERIFIER,
