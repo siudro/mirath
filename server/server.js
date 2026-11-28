@@ -386,9 +386,14 @@ async function findHerbImage(herbs) {
 
 /* ---------------- نقاط النهاية ---------------- */
 
+/* ★ Build identifier — makes it obvious which code is actually running.
+   Railway can be forced to rebuild by resetting this value. */
+const BUILD_ID = process.env.BUILD_ID || "2026-11-28T18-55";
+
 app.get("/api/health", (_req, res) => {
   res.json({
     ok: true,
+    build: BUILD_ID,
     keyConfigured: Boolean(OPENAI_API_KEY),
     writerModel: MODEL_WRITER,
     verifierModel: MODEL_VERIFIER,
@@ -654,8 +659,15 @@ const STATIC_DIRS = [
 app.use(express.static(STATIC_DIRS[0], { extensions: ["html"] }));
 app.use(express.static(STATIC_DIRS[1], { index: false }));
 
+/* ★ A missing asset must return 404, not index.html.
+   Previously any unknown path — including a stale /ui.js — got HTML back with
+   status 200, which made a broken deploy look healthy and hid real errors. */
 app.get("*", (req, res, next) => {
   if (req.path.startsWith("/api/")) return next();
+  // Requests that clearly ask for a file (has an extension) should 404 if absent.
+  if (/\.[a-z0-9]{1,8}$/i.test(req.path)) {
+    return res.status(404).type("text/plain").send("Not found");
+  }
   res.sendFile(path.join(STATIC_DIRS[0], "index.html"), (err) => {
     if (err) res.sendFile(path.join(STATIC_DIRS[1], "index.html"));
   });
