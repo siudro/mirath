@@ -554,6 +554,14 @@ const HERBS = [
 
 const EVIDENCE_SOURCES = [
   {
+    id: "scar-silicone",
+    ar: "الدليل الدولي لإدارة الندوب (٢٠١٤) ومراجعة منتجات الندوب (٢٠٢٠)",
+    en: "International clinical recommendations on scar management PMID 25068543 · Topical scar products systematic review PMID 32932267",
+    url: "https://pubmed.ncbi.nlm.nih.gov/25068543/",
+    covers: [],
+  },
+
+  {
     id: "who-first-aid",
     ar: "منظمة الصحة العالمية — الإسعاف الأولي المجتمعي",
     en: "WHO — Community First Aid Response",

@@ -70,9 +70,17 @@ function herbsForDanger() {
 /* ---------------- فرز الخطورة — قاعدة صريحة، لا نموذج ---------------- */
 
 function triage(text) {
+  const raw = String(text || "");
+  /* ★ الجرح الملتحم ليس خطرًا نشطًا. «جرح عميق التئم» لا يعني نزيفًا جاريًا.
+     نستبعد الجرح العميق إذا قال المستخدم صراحةً إنه التأم. */
+  const healed = /(التئم|التأم|التئام|شفى|جف ومسك|صار ندبة)/.test(raw);
+  const bleeding = /(ينزف|نزيف|دم غزير)/.test(raw);
+
   const hits = [];
   for (const d of DANGER_PATTERNS) {
-    if (d.re.test(text || "")) hits.push({ id: d.id, ar: d.ar, action: d.action });
+    if (!d.re.test(raw)) continue;
+    if (healed && !bleeding && d.id === "deep-wound") continue;
+    hits.push({ id: d.id, ar: d.ar, action: d.action });
   }
   return hits;
 }

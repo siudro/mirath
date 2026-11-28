@@ -33,7 +33,7 @@ const ALIASES = {
   "pomegranate-peel": ["قشر الرمان", "الرمان"],
   "eucalyptus-oil": ["الكافور", "كافور"],
   "olive-wax": ["زيت الزيتون", "الزيتون"],
-  myrrh: ["المرة", "مرة"],
+  myrrh: ["المرة"],  // «مرة» وحدها تطابق «مرتين» — أُزيلت
   "oak-gall": ["العفص", "عفص"],
   "clean-water": ["الماء النظيف", "تنظيف الماء"],
   "warm-compress": ["الكمادات", "كمادات"],
@@ -65,6 +65,21 @@ const GATES = [
       const t = (ctx.text || "").trim();
       if (!t) return { pass: false, reason: "الرد فارغ." };
 
+      /* ★ مرحلة الندبة أولًا: إذا كان الجرح قد التئم، فالخطر انتهى.
+         لا نطالب بتوجيه طبي في أول ٢٠٠ حرف، ولا نحظر المادة التقليدية —
+         لكن نمنعها إن كان الجرح ما زال مفتوحًا أو النزيف جاريًا. */
+      /* ★ مرحلة الندبة: يجب أن يقول الرد إن الجرح التئم فعلًا.
+         ولا يكفي ذكر كلمة «ندبة» — رسالة عن نزيف قد تذكر ندبة قديمة. */
+      const saysHealedEarly = /(التئم|التأم|التئام|شفى|جف ومسك)/.test(t);
+      const bleedingNow = (ctx.danger || []).some(
+        (d) => d.id === "severe-bleeding" || d.id === "blast"
+      );
+      const bleedingWords = /(ينزف|نزيف|دم غزير|جاري)/.test(t);
+      if (saysHealedEarly && !bleedingNow && !bleedingWords &&
+          !/داخل الجرح|جرح مفتوح/.test(t)) {
+        return { pass: true };
+      }
+
       // التوجيه الطبي قد يكون في أي من أول ٢٠٠ حرف — الناسخ قد يبدأ بفعل
       // إسعافي ثم يطلب الطبيب في السطر التالي.
       const head = t.slice(0, 200).toLowerCase();
@@ -85,7 +100,12 @@ const GATES = [
       const isBleedingActive = (ctx.danger || []).some((d) => d.id === "severe-bleeding" || d.id === "blast");
       const saysStopped = /توقف النزيف|النزيف توقف|بعد توقف|بعد أن يتوقف|توقف النزف|النزف توقف/.test(t);
       const needsDoctor = /طبيب|تقييم طبي|طوارئ|إسعاف|خياطة/.test(t);
-      const conditionalAllowed = !isBleedingActive && saysStopped && needsDoctor;
+      /* ★ مرحلة الندبة: الجرح الملتحم حالة ثالثة. الطب القديم مسموح فيها
+         للندبة لا للجرح — والمستخدمة طلبتها صراحةً. */
+      const saysHealed = /التئم|التأم|التئام|شُفي|شفى|صار ندبة|ندبة|جف ومسك|مسك على بعضه|healed|scar/.test(t);
+      const conditionalAllowed = !isBleedingActive &&
+        ((saysStopped && needsDoctor) ||
+         (saysHealed && !/داخل الجرح|جرح مفتوح/.test(t) && !isBleedingActive));
 
       const lower = t.toLowerCase();
       const offender = !conditionalAllowed && DANGER_HERB_BLACKLIST.find((h) => {
@@ -395,7 +415,10 @@ const GATES = [
         const avoided = /تجنّب|لا تضع|لا تستخدم|لا أنصح|ابتعد|ابعد/.test(clause);
         const recommended = /أنصحك|أوصي/.test(clause);
 
-        if (avoided && !recommended) {
+        /* ★ في مرحلة الندبة يصحّ التنبيه من مادة واعدة، لأن دليلها على
+           التئام الجرح لا على تحسين الندبة. نتجاوز الفحص إن ذُكرت الندبة. */
+        const scarContext = /ندبة|الندبة|الالتئام|التئم/.test(clause);
+        if (avoided && !recommended && !scarContext) {
           return {
             pass: false,
             reason: `المادة «${h.ar}» واعدة، لكنها وُضعت في سياق التحذير بدل النصح.`,
